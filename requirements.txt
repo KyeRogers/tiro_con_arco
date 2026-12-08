@@ -1,4 +1,6 @@
-mediapipe>=0.10.21
-opencv-contrib-python>=4.10
-pygame>=2.5,<3
-pymunk>=7,<8
+# Combinación probada (sin webcam) con Python 3.13
+mediapipe==0.10.32
+opencv-contrib-python==5.0.0.93
+pygame==2.6.1
+pymunk==7.3.1
+numpy==2.5.3
