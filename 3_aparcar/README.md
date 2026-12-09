@@ -29,9 +29,19 @@ Al empezar, la mano de la izquierda de la imagen controla la velocidad y la de l
 Seguridad: si una mano se pierde menos de 0,35 s, se conserva su último valor. Si tarda más, el coche frena o el volante se centra. El volante responde en cuanto la mano vuelve; la mano de velocidad tiene que pasar antes por la banda de freno para que el coche vuelva a moverse. Los errores de cámara se muestran en rojo en el panel.
 
 ## Niveles
-1. **The Pull-In:** entrar de frente.
-2. **Parallel Lines:** aparcar en línea. Se resuelve marcha atrás.
-3. **Back It In:** aparcar en batería marcha atrás.
+
+Los niveles se cargan desde `levels.json`, en esta carpeta. Puedes añadir,
+quitar o modificar niveles editando ese archivo, sin cambiar el código. Cada
+nivel es un objeto con estos campos:
+
+- `name`: nombre del nivel.
+- `spawn`: posición y orientación inicial del coche, `[x, y, ángulo]`.
+- `bay`: posición y orientación de la plaza, `[x, y, ángulo]`.
+- `obstacles`: coches aparcados, cada uno como `[x, y, ángulo]`.
+- `cones`: conos, cada uno como `[x, y]`. Es opcional y puede ser una lista
+  vacía.
+
+Las posiciones están en píxeles y los ángulos en radianes.
 
 Para terminar el nivel, el coche tiene que estar entero dentro de la plaza, alineado con la flecha (±13º) y parado durante 0,7 s. Se cuentan los golpes contra las paredes y los coches aparcados, y los conos tocados.
 

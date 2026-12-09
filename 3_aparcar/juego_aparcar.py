@@ -14,6 +14,7 @@ hand_landmarker.task is downloaded next to this script the first time.
 """
 
 import argparse
+import json
 import math
 from dataclasses import dataclass
 from pathlib import Path
@@ -41,6 +42,7 @@ STEER_FULL_OUT = 12.0
 STEER_FULL_IN = 25.0
 
 MODEL_PATH = Path(__file__).with_name("hand_landmarker.task")
+LEVELS_PATH = Path(__file__).with_name("levels.json")
 MODEL_URL = (
     "https://storage.googleapis.com/mediapipe-models/hand_landmarker/"
     "hand_landmarker/float16/1/hand_landmarker.task"
@@ -86,34 +88,48 @@ MUTED = "#a3b4b6"
 MINT = "#a9f6a0"
 GOLD = "#ffd081"
 
-LEVELS = (
-    (
-        "The Pull-In",
-        (155, 525, -0.5),
-        (600, 337, 0),
-        ((600, 266, 0), (600, 407, 0), (259, 218, 0)),
-        ((430, 470), (455, 490), (480, 510), (700, 337)),
-    ),
-    (
-        "Parallel Lines",
-        (150, 360, 0),
-        (480, 208, 0),
-        ((369, 208, 0), (591, 208, 0), (382, 517, 0), (571, 517, 0)),
-        ((300, 300), (300, 330), (480, 400), (660, 330)),
-    ),
-    (
-        "Back It In",
-        (151, 406, 0),
-        (555, 528, -math.pi / 2),
-        (
-            (473, 528, -math.pi / 2),
-            (637, 528, -math.pi / 2),
-            (426, 229, 0),
-            (609, 229, 0),
-        ),
-        ((300, 520), (300, 560), (380, 420), (730, 420)),
-    ),
-)
+def load_levels():
+    try:
+        with LEVELS_PATH.open(encoding="utf-8") as levels_file:
+            levels = json.load(levels_file)
+    except OSError as error:
+        raise RuntimeError(f"Unable to load parking levels from {LEVELS_PATH}: {error}") from error
+    except json.JSONDecodeError as error:
+        raise ValueError(
+            f"Invalid parking levels JSON in {LEVELS_PATH} at line {error.lineno}: {error.msg}"
+        ) from error
+
+    if not isinstance(levels, list) or not levels:
+        raise ValueError(f"Parking levels in {LEVELS_PATH} must be a non-empty JSON array.")
+
+    def valid_coordinates(value, size):
+        return (
+            isinstance(value, list)
+            and len(value) == size
+            and all(type(item) in (int, float) and math.isfinite(item) for item in value)
+        )
+
+    for index, level in enumerate(levels, start=1):
+        if not isinstance(level, dict):
+            raise ValueError(f"Level {index} in {LEVELS_PATH} must be a JSON object.")
+        if not isinstance(level.get("name"), str) or not level["name"]:
+            raise ValueError(f"Level {index} in {LEVELS_PATH} must have a non-empty name.")
+        for field in ("spawn", "bay"):
+            if not valid_coordinates(level.get(field), 3):
+                raise ValueError(f"Level {index} field '{field}' must contain 3 finite numbers.")
+        for field, size in (("obstacles", 3), ("cones", 2)):
+            positions = level.get(field, [] if field == "cones" else None)
+            if not isinstance(positions, list):
+                raise ValueError(f"Level {index} field '{field}' must be an array.")
+            if any(not valid_coordinates(position, size) for position in positions):
+                raise ValueError(
+                    f"Level {index} entries in '{field}' must contain {size} finite numbers."
+                )
+
+    return tuple(levels)
+
+
+LEVELS = load_levels()
 
 
 def wrap_degrees(angle):
@@ -538,7 +554,12 @@ def pixels(points):
 class ParkingLot:
     def __init__(self, index):
         self.index = index
-        self.name, spawn, self.bay, self.obstacles, cone_spots = LEVELS[index]
+        level = LEVELS[index]
+        self.name = level["name"]
+        spawn = level["spawn"]
+        self.bay = level["bay"]
+        self.obstacles = level["obstacles"]
+        cone_spots = level.get("cones", [])
         self.space = pm.Space()
         self.car = pm.Body(1, pm.moment_for_box(1, (CAR_LENGTH, CAR_WIDTH)))
         self.car.position = spawn[:2]
