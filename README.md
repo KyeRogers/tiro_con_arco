@@ -1,4 +1,4 @@
-# Práctica 3 SIPC: tres versiones
+# Práctica 3 SIPC: seis juegos
 
 Control de una simulación física 2D (Pymunk) con gestos de la mano (MediaPipe). Cada versión está en su carpeta, con su propio README (controles, física y estructura del código).
 
@@ -11,6 +11,9 @@ pip install -r requirements.txt   # versiones probadas, Python 3.13
 | Arco en primera persona | `python 1_arco_primera_persona/archery_hands.py` (`--camera N`) | 2 |
 | Arco a dos manos | `python 2_arco_dos_manos/tiro_con_arco.py` (sin cámara: `--mouse`; en ventana: `--ventana`) | 2 (también funciona con 1) |
 | Aparcar | `python 3_aparcar/juego_aparcar.py` (`--camera N`; sin cámara: `--no-camera`) | 2 |
+| Marioneta | `python 4_marioneta/marioneta.py` (`--camera N`; sin cámara: `--mouse`) | 1 |
+| Camarero equilibrista | `python 5_camarero/camarero.py` (`--camera N`; sin cámara: `--mouse`) | 1 |
+| Grúa de demolición | `python 6_grua/grua.py` (`--camera N`; sin cámara: `--mouse`) | 1 |
 
 Todas arrancan a pantalla completa (F11 alterna). Cada script descarga `hand_landmarker.task` en su carpeta la primera vez; también se puede copiar el del campus.
 
